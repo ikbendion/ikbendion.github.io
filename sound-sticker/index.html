@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound sticker maker</title>
+<meta name="claude:search" content="A tool that turns any video, GIF, animated WebP, Telegram .tgs or Lottie sticker into a short square MP4 clip with sound, sized for WhatsApp's Create sticker so it becomes a sound sticker. Pick a clip, frame and trim it, keep its sound or add another, preview it in a chat-style mock-up and save the video. Bright yellow sticker-sheet look. Also called a video to sticker converter or audio sticker maker.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffd84d;--ink:#1c1a14;--mut:#5d5646;--card:#fffdf4;--soft:#fff0b8;--line:#1c1a1426;--acc:#ff4b2b;--err:#b8260c;--wall:#ece3d2;--bub:#fff;--band:#1c1a14;--bink:#fff6d6}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17140c;--ink:#f7f0dc;--mut:#b9b09a;--card:#231f15;--soft:#2e2919;--line:#f7f0dc24;--acc:#ff6a4a;--err:#ff9a80;--wall:#0e0d09;--bub:#2b271c;--band:#2b2618;--bink:#f7f0dc}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17140c;--ink:#f7f0dc;--mut:#b9b09a;--card:#231f15;--soft:#2e2919;--line:#f7f0dc24;--acc:#ff6a4a;--err:#ff9a80;--wall:#0e0d09;--bub:#2b271c;--band:#2b2618;--bink:#f7f0dc}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,b.f,button{font-family:Fredoka,Nunito,system-ui,sans-serif}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:21px;line-height:1.2;margin:0 0 12px;font-weight:600}
+.band{padding-block:clamp(20px,3.5vw,48px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+button{font-weight:600;font-size:16px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;margin:0;opacity:0;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band hd">
+<style>
+.hd{padding-bottom:4px}
+claude-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:1240px;margin-inline:auto}
+.logo{flex:none;width:48px;height:48px;color:var(--ink)}
+.lede{font-size:17px;margin-top:12px;max-width:1240px}
+@media(max-width:460px){.logo{width:28px;height:28px}claude-header{gap:8px}claude-header h1{font-size:30px}}
+.lede span{display:block;max-width:64ch}
+</style>
+<claude-header>
+<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 4h24l11 11v24a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5z" fill="#fff" stroke="currentColor" stroke-width="3"/><path d="M33 5v7a3 3 0 0 0 3 3h7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 21h5l7-6v19l-7-6h-5z" fill="#ff4b2b" stroke="#1c1a14" stroke-width="2" stroke-linejoin="round"/><path d="M27 20c2 2.5 2 6.5 0 9M31 17c3.6 4.5 3.6 10.5 0 15" fill="none" stroke="#1c1a14" stroke-width="3" stroke-linecap="round"/></svg>
+<h1>Sound sticker maker</h1>
+</claude-header>
+<p class="lede"><span>Turn any video, GIF or sticker into a square clip of up to 5 seconds, with the sound you want. WhatsApp's <b>Create sticker</b> keeps a clip's sound, so it arrives as a sound sticker.</span></p>
+</header>
+
+<main class="band mn">
+<style>
+.mn{padding-top:10px}
+.grid{max-width:1240px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(18px,3vw,44px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:861px){.stage{position:sticky;top:16px}}
+.phone{background:var(--wall);border:2px solid var(--ink);border-radius:28px;overflow:hidden;box-shadow:8px 8px 0 var(--ink)}
+.pbar{display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--card);border-bottom:2px solid var(--ink)}
+.pbar small{display:block;font-size:13px;color:var(--mut);line-height:1.2}
+.av{flex:none;width:38px;height:38px;border-radius:50%;background:var(--acc);border:2px solid var(--ink)}
+.wall{display:grid;gap:10px;padding:18px 16px 16px;background-image:radial-gradient(var(--line) 1.4px,transparent 1.6px);background-size:22px 22px}
+.in{justify-self:start;margin:0;background:var(--bub);padding:8px 14px;border-radius:4px 16px 16px 16px;max-width:80%;box-shadow:0 1px 0 var(--line)}
+.stk{justify-self:end;position:relative;width:min(74%,320px);cursor:pointer;border-radius:8px;-webkit-tap-highlight-color:transparent}
+.stk canvas{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:8px}
+.spk{position:absolute;left:10px;top:10px;width:40px;height:40px;border-radius:50%;background:#000000b3;color:#fff;display:grid;place-items:center}
+.spk svg{width:22px;height:22px}
+.stk.on .spk{background:var(--acc);color:#1c1a14}
+.tm{justify-self:end;font-size:13px;color:var(--mut)}
+.cap{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.cap span{background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700}
+.note{margin:8px 0 0;font-size:14px;color:var(--mut)}
+</style>
+<div class="grid">
+<section class="stage" aria-label="Preview">
+<div class="phone">
+<div class="pbar"><span class="av" aria-hidden="true"></span><div><b class="f">Sticker test</b><small>preview chat</small></div></div>
+<div class="wall">
+<p class="in">ok send me the loud one</p>
+<div class="stk" id="stk" role="button" tabindex="0" aria-pressed="false" aria-label="Play the sticker's sound">
+<canvas id="pv" width="512" height="512"></canvas>
+<span class="spk" id="spk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="spkoff" d="M17 9l5 6M22 9l-5 6"/><path id="spkon" d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13" hidden/></svg></span>
+</div>
+<small class="tm" id="tm">Muted until tapped. A tap plays it 3 times.</small>
+</div>
+</div>
+<p class="cap" id="cap"></p>
+<p class="note" id="smpl">Sample sticker drawn by this page. Pick your own to replace it.</p>
+</section>
+
+<div class="panel">
+<style>
+.panel{display:grid;gap:14px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:16px clamp(14px,2.6vw,22px)}
+.card>p{margin:8px 0 0}
+.hint{font-size:14px;color:var(--mut)}
+.drop{display:flex;align-items:center;gap:14px;padding:14px 16px;border:2px dashed var(--ink);border-radius:16px;background:var(--soft);cursor:pointer}
+.drop:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.drop svg{flex:none;width:40px;height:40px}
+.drop b{display:block;font-size:18px;font-weight:600}
+.drop span{font-size:14px;color:var(--mut)}
+body.drag .drop{background:var(--acc);color:#1c1a14}
+.fname{font-weight:700;overflow-wrap:anywhere}
+.ctl{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:7.2em minmax(0,1fr) 4.4em;align-items:center;gap:10px;min-height:44px}
+.row>label:first-child{font-weight:700}
+.row output{text-align:end;font-variant-numeric:tabular-nums;font-weight:700}
+input[type=range]{width:100%;margin:0;height:32px;accent-color:var(--acc)}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:22px;overflow:hidden;background:var(--card);justify-self:start}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;min-height:40px;padding:0 15px;font:600 15px/1 Fredoka,system-ui,sans-serif}
+.seg input:checked+span{background:var(--ink);color:var(--card)}
+.seg input:disabled+span{opacity:.35}
+.seg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:-4px}
+.line{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;min-height:44px}
+.line>b{min-width:6.6em}
+.sw{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.sw label{position:relative;width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);cursor:pointer}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.sw label:has(input:checked),.sw .cus.on{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--acc)}
+.sw label:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:6px}
+.sw .cus{background:conic-gradient(#ff4b2b,#ffd84d,#7cd992,#5bb8ff,#b48cff,#ff4b2b)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--acc);margin:0}
+.wave{position:relative;border:2px solid var(--ink);border-radius:12px;background:var(--soft);overflow:hidden;cursor:pointer;color:var(--ink)}
+.wave canvas{display:block;width:100%;height:64px}
+.pri{width:100%;min-height:58px;font-size:20px;font-weight:700;background:var(--acc);color:#1c1a14;box-shadow:4px 4px 0 var(--ink)}
+.pri:active:not(:disabled){transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.prog{height:14px;margin-top:14px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:var(--soft)}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .12s linear}
+#ptxt{font-size:14px;margin:6px 0 0;color:var(--mut)}
+#msg{margin:12px 0 0;font-weight:700;min-height:1.5em}
+#msg[data-k=err]{color:var(--err)}
+.res{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:16px;align-items:center;margin-top:16px;padding-top:16px;border-top:2px dashed var(--line)}
+.res video{display:block;width:100%;aspect-ratio:1;border-radius:12px;border:2px solid var(--ink);background:#000}
+.res p{margin:0 0 10px}
+.warn{color:var(--err);font-weight:700}
+@media(max-width:520px){.res{grid-template-columns:minmax(0,1fr)}.res video{max-width:240px}.row{grid-template-columns:6.2em minmax(0,1fr) 4em}.seg span{padding:0 12px}}
+</style>
+
+<section class="card" aria-labelledby="h-src">
+<h2 id="h-src">Pick a clip or sticker</h2>
+<label class="drop" for="fsrc">
+<input class="sr" type="file" id="fsrc">
+<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="26" height="26" rx="5" fill="#fff" stroke="currentColor" stroke-width="2.5"/><path d="M12 15v10l8-5z" fill="#ff4b2b"/><circle cx="31" cy="27" r="8" fill="#ff4b2b" stroke="currentColor" stroke-width="2.5"/><path d="M31 23v8M27 27h8" stroke="#1c1a14" stroke-width="2.5" stroke-linecap="round"/></svg>
+<div><b>Choose a file</b><span>or drop it anywhere on this page</span></div>
+</label>
+<p class="fname" id="srcname">Sample sticker</p>
+<p class="hint">Videos (MP4, MOV, WebM), GIF, WebP including saved WhatsApp stickers, PNG, JPG, Telegram .tgs and Lottie .json. Drop a sound file to use it as the sound.</p>
+</section>
+
+<section class="card ctl" aria-labelledby="h-look">
+<h2 id="h-look">Frame it</h2>
+<div class="line"><b>Framing</b>
+<div class="seg" role="radiogroup" aria-label="Framing"><label><input type="radio" name="mode" value="fit"><span>Fit whole</span></label><label><input type="radio" name="mode" value="fill"><span>Fill square</span></label></div>
+</div>
+<div class="row"><label for="zoom">Zoom</label><input type="range" id="zoom" min="50" max="200" step="5"><output id="zoomv" for="zoom"></output></div>
+<div class="line"><b>Background</b><div class="sw" id="sw" role="radiogroup" aria-label="Background colour"></div></div>
+<p class="hint">Video can't be see-through, so transparent parts get this colour.</p>
+</section>
+
+<section class="card ctl" aria-labelledby="h-time">
+<h2 id="h-time">Timing</h2>
+<div class="row"><label for="vs">Start at</label><input type="range" id="vs" min="0" max="1" step="0.05"><output id="vsv" for="vs"></output></div>
+<div class="row"><label for="len">Length</label><input type="range" id="len" min="0.5" max="5" step="0.1"><output id="lenv" for="len"></output></div>
+<div class="line" id="speedline"><b>Speed</b>
+<div class="seg" role="radiogroup" aria-label="Speed"><label><input type="radio" name="speed" value="0.5"><span>0.5×</span></label><label><input type="radio" name="speed" value="1"><span>1×</span></label><label><input type="radio" name="speed" value="1.5"><span>1.5×</span></label><label><input type="radio" name="speed" value="2"><span>2×</span></label></div>
+</div>
+<label class="chk" id="loopline"><input type="checkbox" id="loop"> Loop the animation to fill the whole clip</label>
+<p class="hint" id="tnote"></p>
+</section>
+
+<section class="card ctl" aria-labelledby="h-snd">
+<h2 id="h-snd">Sound</h2>
+<div class="seg" role="radiogroup" aria-label="Sound source"><label><input type="radio" name="snd" value="clip" id="sndclip"><span>From the clip</span></label><label><input type="radio" name="snd" value="file"><span>Another file</span></label><label><input type="radio" name="snd" value="none"><span>None</span></label></div>
+<div id="filebox" class="line">
+<label class="drop" for="faud" style="padding:8px 14px"><input class="sr" type="file" id="faud" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac"><div><b style="font-size:16px">Choose a sound</b><span id="extname">MP3, M4A, WAV, voice memo, or a video's sound</span></div></label>
+</div>
+<div id="sndopts" class="ctl">
+<div class="wave" id="wavebox" title="Tap to move the start of the sound"><canvas id="wave" aria-label="Sound waveform. The highlighted part is what the sticker plays."></canvas></div>
+<div class="row" id="asrow"><label for="as">Sound from</label><input type="range" id="as" min="0" max="1" step="0.05"><output id="asv" for="as"></output></div>
+<div class="row"><label for="vol">Volume</label><input type="range" id="vol" min="0" max="200" step="5"><output id="volv" for="vol"></output></div>
+<label class="chk"><input type="checkbox" id="fade"> Fade out at the end</label>
+</div>
+<p class="hint" id="snote"></p>
+</section>
+
+<section class="card" aria-labelledby="h-make">
+<h2 id="h-make" class="sr">Make the clip</h2>
+<button class="pri" id="go" type="button">Make the sticker clip</button>
+<div id="pw" hidden><div class="prog"><i id="pbar"></i></div><p id="ptxt"></p></div>
+<p id="msg" role="status" aria-live="polite"></p>
+<div class="res" id="res" hidden>
+<video id="out" playsinline controls loop></video>
+<div>
+<p><b class="f" style="font-size:19px">Your sound sticker clip</b><br><span id="resinfo"></span></p>
+<p class="warn" id="warn" hidden></p>
+<button class="pri" id="save" type="button" style="font-size:18px;min-height:52px">Save video</button>
+<p class="hint" style="margin-top:10px">On iPhone choose <b>Save Video</b> in the share sheet so it lands in Photos.</p>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+
+<section class="band how" aria-labelledby="h-how">
+<style>
+.how{background:var(--band);color:var(--bink)}
+.how h2{font-size:clamp(26px,3.6vw,36px);color:#ffd84d}
+.steps{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;counter-reset:s}
+.steps li{counter-increment:s;background:#ffffff12;border:2px solid #ffffff30;border-radius:18px;padding:14px 16px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffd84d;color:#1c1a14;font:700 18px Fredoka,sans-serif;margin-bottom:8px}
+.steps b{display:block;font:600 19px/1.25 Fredoka,sans-serif}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px 28px;margin-top:22px}
+.facts p{margin:0}
+.facts b{color:#ffd84d}
+</style>
+<div class="wrap">
+<h2 id="h-how">Then, in WhatsApp</h2>
+<ol class="steps">
+<li><b>Save the clip</b>Tap Save video above so it ends up in your photos or gallery.</li>
+<li><b>Open Stickers</b>In any chat, tap the sticker icon next to the message box and go to the Stickers tab.</li>
+<li><b>Create sticker</b>Pick the clip. When it offers a trim, keep the whole thing: 5 seconds is the most it takes.</li>
+<li><b>Keep the sound</b>Tap the sound button at the top, keep the original sound, then send or save it.</li>
+</ol>
+<div class="facts">
+<p><b>How it lands.</b> Sound stickers arrive muted with a small speaker icon. A tap plays the sound three times, and people can save it with its sound.</p>
+<p><b>No sound button yet?</b> WhatsApp has been rolling sound stickers out gradually on Android and iPhone since late 2026. Update the app; until it arrives, the clip still makes a normal animated sticker.</p>
+<p><b>Why a video?</b> WhatsApp builds sound stickers from a video in your gallery. This page turns GIFs, stickers and animations into that video and puts any sound you like on it.</p>
+<p><b>Private.</b> Everything happens on your device. Your files are never uploaded.</p>
+</div>
+</div>
+</section>
+<footer class="band" style="padding-block:18px"><p class="wrap hint" style="margin-block:0">Not made by or affiliated with WhatsApp or Meta.</p></footer>
+<div id="vh" aria-hidden="true" style="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;overflow:hidden"></div>
+
+<script>
+{
+const W=512, FPS=30, MAXL=5, VBR=2500000, MAXF=240;
+const $=id=>document.getElementById(id);
+const cv=$('pv'), cx=cv.getContext('2d');
+const isApple=/Apple/.test(navigator.vendor||'');
+const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const r1=x=>Math.round(x*10)/10;
+const fmt=s=>s.toFixed(1)+' s';
+const LIBS=window.__LIBS||{mux:['https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js','https://unpkg.com/mp4-muxer@5.2.2/build/mp4-muxer.js'],lottie:['https://cdn.jsdelivr.net/npm/lottie-web@5.13.0/build/player/lottie_canvas.min.js','https://unpkg.com/lottie-web@5.13.0/build/player/lottie_canvas.min.js'],gif:['https://cdn.jsdelivr.net/npm/omggif@1.0.10/omggif.js','https://unpkg.com/omggif@1.0.10/omggif.js']};
+const GLOB={mux:'Mp4Muxer',lottie:'lottie',gif:'GifReader'};
+const BGS=['#ffffff','#111111','#ffd84d','#ff9ec4','#8fd3ff','#c9b8ff'];
+
+/* ---------- settings ---------- */
+const S={mode:'fit',zoom:1,bg:'#ffffff',vs:0,len:2.4,speed:1,loop:true,snd:'clip',as:0,vol:1,fade:false};
+const PK=['mode','zoom','bg','speed','loop','fade','vol'];
+try{const p=JSON.parse(localStorage.getItem('sound-sticker-prefs')||'{}');
+ if(p.mode==='fit'||p.mode==='fill')S.mode=p.mode;
+ if(typeof p.zoom==='number')S.zoom=clamp(p.zoom,.5,2);
+ if(/^#[0-9a-f]{6}$/i.test(p.bg||''))S.bg=p.bg;
+ if([.5,1,1.5,2].includes(p.speed))S.speed=p.speed;
+ if(typeof p.loop==='boolean')S.loop=p.loop;
+ if(typeof p.fade==='boolean')S.fade=p.fade;
+ if(typeof p.vol==='number')S.vol=clamp(p.vol,0,2);
+}catch(e){}
+function savePrefs(){try{localStorage.setItem('sound-sticker-prefs',JSON.stringify(Object.fromEntries(PK.map(k=>[k,S[k]]))))}catch(e){}}
+
+let src=null, clipAudio=null, extAudio=null, extName='', srcId=0, extId=0;
+let seg={key:'',buf:null}, busy=false, outBlob=null, outURL='', outName='sound-sticker.mp4';
+
+/* ---------- small helpers ---------- */
+function msg(t,k){const m=$('msg');m.textContent=t||'';m.dataset.k=k||''}
+function prog(f,t){$('pbar').style.width=(clamp(f,0,1)*100).toFixed(1)+'%';if(t)$('ptxt').textContent=t}
+function lum(h){const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255}
+function safeName(s){return(s||'sticker').normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu,'-').replace(/-+/g,'-').replace(/^[-. ]+|[-. ]+$/g,'').slice(0,60)||'sticker'}
+function addScript(u){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.async=true;s.onload=res;s.onerror=()=>{s.remove();rej(new Error('load '+u))};document.head.appendChild(s)})}
+const loading={};
+function need(k){return loading[k]||(loading[k]=(async()=>{if(window[GLOB[k]])return;for(const u of LIBS[k]){try{await addScript(u);if(window[GLOB[k]])return}catch(e){}}loading[k]=null;throw new Error("Couldn't load a helper for this file type. Check your connection and try again.")})())}
+function scaled(w,h,cap){const k=Math.min(1,(cap||W)/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));return c}
+
+/* ---------- drawing ---------- */
+function place(w,h){const s=(S.mode==='fill'?Math.max(W/w,W/h):Math.min(W/w,W/h))*S.zoom,dw=w*s,dh=h*s;return[(W-dw)/2,(W-dh)/2,dw,dh]}
+function paint(c,x){c.globalAlpha=1;c.fillStyle=S.bg;c.fillRect(0,0,W,W);if(src){c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';src.draw(c,x)}}
+function vt(t){const d=src&&src.dur||0;if(!d)return t;let x=S.vs+t*S.speed;if(x>=d){const span=d-S.vs;x=S.loop&&span>.04?S.vs+(x-S.vs)%span:Math.max(0,d-.001)}return x}
+
+/* ---------- built-in sample: a bouncing blob ---------- */
+function sampleSrc(){
+ const P=.8;
+ return{kind:'sample',name:'Sample sticker',w:W,h:W,dur:2.4,draw(c,x){
+  const ph=(x%P)/P,air=Math.sin(Math.PI*ph);
+  const contact=Math.max(0,1-Math.min(ph,1-ph)/.08),sp=Math.abs(Math.cos(Math.PI*ph))*(1-contact);
+  const sx=1+.3*contact-.08*sp,sy=1-.26*contact+.12*sp,R=96,gy=430,cy=gy-R*sy-air*170;
+  const[dx,dy,dw]=place(W,W);c.save();c.translate(dx,dy);c.scale(dw/W,dw/W);
+  const dark=lum(S.bg)<.45;
+  c.fillStyle=dark?'rgba(255,255,255,.14)':'rgba(0,0,0,.16)';c.beginPath();c.ellipse(256,gy+8,R*(1.05-.45*air)*sx,14*(1-.5*air),0,0,Math.PI*2);c.fill();
+  if(ph<.32){const k=ph/.32;c.strokeStyle=dark?`rgba(255,246,214,${1-k})`:`rgba(28,26,20,${1-k})`;c.lineWidth=11;c.lineCap='round';
+   for(let i=0;i<3;i++){const r=R+44+i*28+k*36;c.beginPath();c.arc(256,gy-70,r,Math.PI*.9,Math.PI*1.1);c.stroke();c.beginPath();c.arc(256,gy-70,r,-Math.PI*.1,Math.PI*.1);c.stroke()}}
+  c.translate(256,cy);
+  c.fillStyle='#fff';c.beginPath();c.ellipse(0,0,R*sx+15,R*sy+15,0,0,Math.PI*2);c.fill();
+  c.fillStyle='#ff4b2b';c.beginPath();c.ellipse(0,0,R*sx,R*sy,0,0,Math.PI*2);c.fill();
+  c.save();c.clip();c.fillStyle='rgba(120,20,0,.22)';c.beginPath();c.ellipse(R*.18*sx,R*.62*sy,R*1.1*sx,R*.55*sy,0,0,Math.PI*2);c.fill();
+  c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.ellipse(-R*.4*sx,-R*.5*sy,R*.26*sx,R*.14*sy,-.55,0,Math.PI*2);c.fill();c.restore();
+  const blink=x%2.4>1.95&&x%2.4<2.06;
+  for(const s of[-1,1]){const ex=s*R*.36*sx,ey=-R*.14*sy;
+   if(blink){c.strokeStyle='#1c1a14';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(ex-14,ey);c.lineTo(ex+14,ey);c.stroke()}
+   else{c.fillStyle='#fff';c.beginPath();c.ellipse(ex,ey,21*sx,27*sy,0,0,Math.PI*2);c.fill();c.fillStyle='#1c1a14';c.beginPath();c.ellipse(ex+3*s,ey+5-air*9,10.5,13.5*sy,0,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(ex+6*s,ey-1-air*9,3.8,0,Math.PI*2);c.fill()}}
+  c.fillStyle='rgba(255,255,255,.28)';for(const s of[-1,1]){c.beginPath();c.ellipse(s*R*.62*sx,R*.16*sy,13,8,0,0,Math.PI*2);c.fill()}
+  c.fillStyle='#1c1a14';c.beginPath();c.ellipse(0,R*.34*sy,13+10*air,5+17*air,0,0,Math.PI*2);c.fill();
+  c.restore()}}
+}
+async function boing(dur,P){
+ if(!OAC)return null;
+ const sr=44100,o=new OAC(1,Math.round(dur*sr),sr);
+ for(let t=0;t<dur-.05;t+=P){
+  const os=o.createOscillator(),g=o.createGain(),lfo=o.createOscillator(),lg=o.createGain();
+  os.type='triangle';os.frequency.setValueAtTime(150,t);os.frequency.exponentialRampToValueAtTime(560,t+.16);os.frequency.exponentialRampToValueAtTime(290,t+.55);
+  lfo.frequency.value=17;lg.gain.value=45;lfo.connect(lg);lg.connect(os.frequency);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+.6);
+  os.connect(g);g.connect(o.destination);os.start(t);os.stop(t+.62);lfo.start(t);lfo.stop(t+.62);
+  const th=o.createOscillator(),tg=o.createGain();th.frequency.setValueAtTime(120,t);th.frequency.exponentialRampToValueAtTime(45,t+.12);
+  tg.gain.setValueAtTime(.7,t);tg.gain.exponentialRampToValueAtTime(.001,t+.16);th.connect(tg);tg.connect(o.destination);th.start(t);th.stop(t+.17)}
+ return o.startRendering();
+}
+
+/* ---------- reading files ---------- */
+async function sniff(f){
+ const h=new Uint8Array(await f.slice(0,64).arrayBuffer()),s=(o,n)=>String.fromCharCode(...h.subarray(o,o+n));
+ const n=(f.name||'').toLowerCase(),t=f.type||'';
+ if(s(0,4)==='GIF8')return'gif';
+ if(s(0,4)==='RIFF'&&s(8,4)==='WEBP')return'webp';
+ if(s(0,4)==='RIFF'&&s(8,4)==='WAVE')return'audio';
+ if(h[0]===0x89&&s(1,3)==='PNG')return'png';
+ if(h[0]===0x1f&&h[1]===0x8b)return'tgs';
+ if(h[0]===0xff&&h[1]===0xd8)return'image';
+ if(s(4,4)==='ftyp'){const b=s(8,4);if(b==='avif'||b==='avis')return'avif';if(/^(heic|heix|hevc|heim|heis|mif1|msf1)/.test(b))return'image';if(/^M4[AB]/.test(b))return'audio';return'video'}
+ if(h[0]===0x1a&&h[1]===0x45&&h[2]===0xdf&&h[3]===0xa3)return t.startsWith('audio/')?'audio':'video';
+ if(s(0,3)==='ID3'||s(0,4)==='OggS'||s(0,4)==='fLaC'||(h[0]===0xff&&(h[1]&0xf6)===0xf0)||(h[0]===0xff&&(h[1]&0xe0)===0xe0))return t.startsWith('video/')?'video':'audio';
+ if(s(0,2)==='PK')return n.endsWith('.lottie')?'dotlottie':'zip';
+ if(t.startsWith('video/'))return'video';
+ if(t.startsWith('audio/'))return'audio';
+ if(n.endsWith('.tgs'))return'tgs';
+ if(t==='application/json'||n.endsWith('.json')||s(0,1)==='{')return'json';
+ if(t.startsWith('image/')||/\.(svg|bmp|ico|jpe?g|heic|heif)$/.test(n))return'image';
+ return'unknown';
+}
+async function decodeAudio(f){
+ if(!OAC)throw new Error('no audio');
+ const buf=await f.arrayBuffer(),o=new OAC(2,44100,48000);
+ return await new Promise((res,rej)=>{const p=o.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});
+}
+async function decodeImg(b){
+ try{return await createImageBitmap(b)}catch(e){}
+ const u=URL.createObjectURL(b);
+ try{const im=new Image();im.src=u;await im.decode();return im}catch(e){throw new Error("This browser can't open that image. Try a PNG, JPG, GIF or WebP.")}
+ finally{setTimeout(()=>URL.revokeObjectURL(u),4000)}
+}
+async function loadStatic(f){
+ const im=await decodeImg(f),w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+ if(!w||!h)throw new Error("Couldn't read that image.");
+ const c=scaled(w,h,1024);c.getContext('2d').drawImage(im,0,0,c.width,c.height);if(im.close)im.close();
+ return{kind:'image',w,h,dur:0,draw(cc){cc.drawImage(c,...place(w,h))}};
+}
+function framesSrc(F){
+ const st=[];let acc=0;for(const f of F.list){st.push(acc);acc+=f.d}
+ return{kind:'anim',w:F.w,h:F.h,dur:acc,n:F.list.length,draw(c,x){x=(x%acc+acc)%acc;let lo=0,hi=st.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(st[m]<=x)lo=m;else hi=m-1}c.drawImage(F.list[lo].img,...place(F.w,F.h))}};
+}
+async function framesID(buf,type){
+ const dec=new ImageDecoder({data:buf,type});
+ try{
+  await dec.tracks.ready;try{await dec.completed}catch(e){}
+  const n=Math.min(dec.tracks.selectedTrack.frameCount||1,MAXF),list=[];let w=0,h=0;
+  for(let i=0;i<n;i++){const{image}=await dec.decode({frameIndex:i});if(!w){w=image.displayWidth;h=image.displayHeight}
+   const c=scaled(w,h);c.getContext('2d').drawImage(image,0,0,c.width,c.height);const d=(image.duration||0)/1e6;list.push({img:c,d:d>.011?d:.1});image.close()}
+  return{w,h,list};
+ }finally{dec.close()}
+}
+function framesGIF(u8){
+ const r=new window.GifReader(u8),w=r.width,h=r.height,n=Math.min(r.numFrames(),MAXF),px=new Uint8ClampedArray(w*h*4);
+ const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;const tc=tmp.getContext('2d'),list=[];let saved=null;
+ const clear=f=>{const x0=clamp(f.x,0,w),x1=clamp(f.x+f.width,0,w);for(let y=clamp(f.y,0,h);y<clamp(f.y+f.height,0,h);y++)px.fill(0,(y*w+x0)*4,(y*w+x1)*4)};
+ for(let i=0;i<n;i++){const f=r.frameInfo(i);
+  if(i>0){const p=r.frameInfo(i-1);if(p.disposal===2)clear(p);else if(p.disposal===3&&saved)px.set(saved)}
+  if(f.disposal===3)saved=px.slice();
+  r.decodeAndBlitFrameRGBA(i,px);tc.putImageData(new ImageData(px,w,h),0,0);
+  const c=scaled(w,h);c.getContext('2d').drawImage(tmp,0,0,c.width,c.height);list.push({img:c,d:f.delay>1?f.delay/100:.1})}
+ return{w,h,list};
+}
+async function framesWebP(buf){
+ const u=new Uint8Array(buf),dv=new DataView(buf),str=(o,n)=>String.fromCharCode(...u.subarray(o,o+n)),u24=o=>u[o]|u[o+1]<<8|u[o+2]<<16;
+ let p=12,cw=0,ch=0;const fr=[];
+ while(p+8<=u.length){const id=str(p,4),sz=dv.getUint32(p+4,true),d=p+8;
+  if(id==='VP8X'){cw=u24(d+4)+1;ch=u24(d+7)+1}
+  else if(id==='ANMF')fr.push({x:u24(d)*2,y:u24(d+3)*2,w:u24(d+6)+1,h:u24(d+9)+1,dur:u24(d+12),fl:u[d+15],data:u.subarray(d+16,Math.min(u.length,d+sz))});
+  p=d+sz+(sz&1)}
+ if(fr.length<2||!cw)return null;
+ const chunk=(id,data)=>{const b=new Uint8Array(8+data.length+(data.length&1));for(let i=0;i<4;i++)b[i]=id.charCodeAt(i);new DataView(b.buffer).setUint32(4,data.length,true);b.set(data,8);return b};
+ const riff=parts=>{const len=parts.reduce((a,b)=>a+b.length,4),b=new Uint8Array(8+len);b.set([82,73,70,70]);new DataView(b.buffer).setUint32(4,len,true);b.set([87,69,66,80],8);let o=12;for(const q of parts){b.set(q,o);o+=q.length}return b};
+ const comp=document.createElement('canvas');comp.width=cw;comp.height=ch;const g=comp.getContext('2d'),list=[];
+ for(const f of fr.slice(0,MAXF)){
+  let q=0,alph=null,img=null;
+  while(q+8<=f.data.length){const id=String.fromCharCode(...f.data.subarray(q,q+4)),sz=new DataView(f.data.buffer,f.data.byteOffset+q+4,4).getUint32(0,true),body=f.data.subarray(q+8,q+8+sz);
+   if(id==='ALPH')alph=body;else if(id==='VP8 '||id==='VP8L')img={id,body};q+=8+sz+(sz&1)}
+  if(img){let file;
+   if(img.id==='VP8 '&&alph){const x=new Uint8Array(10);x[0]=16;const a=f.w-1,b=f.h-1;x.set([a&255,a>>8&255,a>>16&255,b&255,b>>8&255,b>>16&255],4);file=riff([chunk('VP8X',x),chunk('ALPH',alph),chunk('VP8 ',img.body)])}
+   else file=riff([chunk(img.id,img.body)]);
+   const bm=await decodeImg(new Blob([file],{type:'image/webp'}));
+   if(f.fl&2)g.clearRect(f.x,f.y,f.w,f.h);
+   g.drawImage(bm,f.x,f.y);if(bm.close)bm.close()}
+  const c=scaled(cw,ch);c.getContext('2d').drawImage(comp,0,0,c.width,c.height);list.push({img:c,d:f.dur>10?f.dur/1000:.1});
+  if(f.fl&1)g.clearRect(f.x,f.y,f.w,f.h)}
+ return{w:cw,h:ch,list};
+}
+async function loadAnimated(f,kind){
+ const buf=await f.arrayBuffer(),type={gif:'image/gif',webp:'image/webp',png:'image/png',avif:'image/avif'}[kind];
+ let F=null;
+ if(window.ImageDecoder&&!window.__noImageDecoder){try{if(await ImageDecoder.isTypeSupported(type))F=await framesID(buf,type)}catch(e){F=null}}
+ if(!F&&kind==='gif'){await need('gif');F=framesGIF(new Uint8Array(buf))}
+ if(!F&&kind==='webp')F=await framesWebP(buf);
+ if(!F||F.list.length<2)return loadStatic(f);
+ return framesSrc(F);
+}
+async function gunzip(f){
+ if(!window.DecompressionStream)throw new Error("This browser can't unpack .tgs files. Try Chrome, or update Safari.");
+ return new Response(f.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+async function loadLottie(text){
+ let j;try{j=JSON.parse(text)}catch(e){throw new Error("That file isn't a Lottie animation.")}
+ if(!j||!Array.isArray(j.layers)||!j.fr)throw new Error("That JSON file isn't a Lottie animation.");
+ await need('lottie');
+ const w=j.w||512,h=j.h||512,lc=scaled(w,h,W*1.5);
+ const anim=window.lottie.loadAnimation({renderer:'canvas',loop:false,autoplay:false,animationData:j,rendererSettings:{context:lc.getContext('2d'),clearCanvas:true,preserveAspectRatio:'xMidYMid meet'}});
+ await new Promise(r=>{anim.addEventListener('DOMLoaded',r);setTimeout(r,2500)});
+ const fr=anim.frameRate||j.fr,tf=anim.totalFrames||Math.max(1,(j.op||1)-(j.ip||0)),dur=tf/fr;
+ return{kind:'anim',w,h,dur,lottie:true,draw(c,x){anim.goToAndStop(Math.min(tf-.01,(x%dur)*fr),true);c.drawImage(lc,...place(w,h))},free(){anim.destroy()}};
+}
+function seekV(v,x){return new Promise(res=>{let done=false;const f=()=>{if(done)return;done=true;v.removeEventListener('seeked',f);res()};v.addEventListener('seeked',f);try{v.currentTime=x}catch(e){f()}setTimeout(f,4000)})}
+async function loadVideo(f){
+ const url=URL.createObjectURL(f),v=document.createElement('video');
+ v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
+ $('vh').appendChild(v);
+ const free=()=>{v.pause();v.removeAttribute('src');v.load();v.remove();URL.revokeObjectURL(url)};
+ try{
+  await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error("This browser can't play that video. Try an MP4."));setTimeout(()=>rej(new Error('That video took too long to open.')),30000);v.src=url});
+  if(!isFinite(v.duration)){await seekV(v,1e7);await seekV(v,0)}
+  try{await v.play();v.pause()}catch(e){}
+  await seekV(v,0);
+ }catch(e){free();throw e}
+ const dur=isFinite(v.duration)?v.duration:0;
+ return{kind:'video',w:v.videoWidth,h:v.videoHeight,dur,v,
+  draw(c){if(v.readyState>=2&&v.videoWidth)c.drawImage(v,...place(v.videoWidth,v.videoHeight))},
+  seek(x){return seekV(v,Math.min(x,Math.max(0,dur-.02)))},free};
+}
+
+/* ---------- opening files ---------- */
+async function openVisual(f){
+ if(busy)return;
+ const kind=await sniff(f).catch(()=>'unknown');
+ if(kind==='audio')return openSound(f);
+ busy=true;msg('Opening '+f.name+'…');let asSound=false;
+ try{
+  let s,ca=null;
+  if(kind==='video'){s=await loadVideo(f);if(!s.w){s.free();asSound=true;return}ca=await decodeAudio(f).catch(()=>null)}
+  else if(kind==='tgs')s=await loadLottie(await gunzip(f));
+  else if(kind==='json')s=await loadLottie(await f.text());
+  else if(['gif','webp','png','avif'].includes(kind))s=await loadAnimated(f,kind);
+  else if(kind==='dotlottie')throw new Error("That's a zipped .lottie file. Export it as Lottie JSON or .tgs and try again.");
+  else if(kind==='zip')throw new Error("That's a zip file. Unzip it and pick one of the files inside.");
+  else s=await loadStatic(f);
+  s.name=f.name;
+  if(src&&src.free)src.free();
+  src=s;clipAudio=ca;srcId++;S.vs=0;
+  if(!(S.snd==='file'&&extAudio))S.snd=clipAudio?'clip':'none';
+  S.len=defLen();
+  stopSound();sync();restart();
+  msg(s.kind==='video'&&!ca?'Opened '+f.name+". No sound came through from this video, so pick one under Sound if you want one.":'Opened '+f.name+'.');
+ }catch(e){msg(e.message||String(e),'err')}
+ finally{busy=false}
+ if(asSound)return openSound(f);
+}
+async function openSound(f){
+ if(busy)return;busy=true;msg('Reading the sound…');
+ try{
+  extAudio=await decodeAudio(f);extName=f.name;extId++;S.snd='file';S.as=0;
+  S.len=r1(clamp(extAudio.duration,.5,MAXL));
+  stopSound();sync();restart();msg('Sound added: '+f.name+'.');
+ }catch(e){msg("Couldn't read a sound from that file. Try MP3, M4A or WAV.",'err')}
+ finally{busy=false}
+}
+function defLen(){
+ if(S.snd==='file'&&extAudio)return r1(clamp(extAudio.duration-S.as,.5,MAXL));
+ const d=src&&src.dur||0;
+ return d?r1(clamp((d-S.vs)/S.speed,.5,MAXL)):3;
+}
+async function handleFiles(fs){for(const f of fs){if((await sniff(f))==='audio')await openSound(f);else await openVisual(f)}}
+
+/* ---------- sound ---------- */
+const activeAudio=()=>S.snd==='clip'?clipAudio:S.snd==='file'?extAudio:null;
+const win=()=>S.snd==='clip'?{off:S.vs,span:S.len*S.speed,rate:S.speed}:{off:S.as,span:S.len,rate:1};
+async function getSeg(){
+ const b=activeAudio();if(!b||!OAC)return null;
+ const{off,rate}=win(),key=[S.snd,S.snd==='clip'?srcId:extId,off,S.len,rate,S.vol,S.fade,S.loop].join('|');
+ if(seg.key===key)return seg.buf;
+ const sr=48000,L=S.len,o=new OAC(2,Math.max(1,Math.round(L*sr)),sr),s=o.createBufferSource(),g=o.createGain();
+ s.buffer=b;s.playbackRate.value=rate;
+ if(S.snd==='clip'&&S.loop&&src&&src.dur&&Math.min(b.duration,src.dur)-off>.1){s.loop=true;s.loopStart=off;s.loopEnd=Math.min(b.duration,src.dur)}
+ s.connect(g);g.connect(o.destination);
+ const fd=S.fade?Math.min(.5,L/3):.015;
+ g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(S.vol,.006);g.gain.setValueAtTime(S.vol,Math.max(.007,L-fd));g.gain.linearRampToValueAtTime(0,L);
+ if(off<b.duration)s.start(0,off);
+ const out=await o.startRendering();seg={key,buf:out};return out;
+}
+let actx=null,cur=null;
+function ctx(){if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(A)try{actx=new A()}catch(e){}}if(actx&&actx.state!=='running')actx.resume().catch(()=>{});return actx}
+function spk(on){$('stk').classList.toggle('on',on);$('stk').setAttribute('aria-pressed',on);$('spkon').toggleAttribute('hidden',!on);$('spkoff').toggleAttribute('hidden',on)}
+function stopSound(){if(cur){try{cur.stop()}catch(e){}cur=null}spk(false);$('tm').textContent='Muted until tapped. A tap plays it 3 times.'}
+async function tap(){
+ const ac=ctx();
+ if(cur){stopSound();return}
+ if(busy||!ac)return;
+ const b=await getSeg();
+ if(!b){$('tm').textContent='No sound on this one yet. Add one under Sound.';return}
+ const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.connect(ac.destination);
+ const st=ac.currentTime+.06;s.start(st);s.stop(st+3*S.len);
+ t0=performance.now()+60;cur=s;spk(true);$('tm').textContent='Playing 3 times. Tap again to stop. No sound? Check the silent switch.';
+ s.onended=()=>{if(cur===s){cur=null;spk(false);$('tm').textContent='Muted until tapped. A tap plays it 3 times.'}};
+}
+
+/* ---------- waveform ---------- */
+const pk=new WeakMap();
+function peaks(b,n){let p=pk.get(b);if(p&&p.length===n)return p;p=new Float32Array(n);const a=b.getChannelData(0),z=b.numberOfChannels>1?b.getChannelData(1):a,step=Math.max(1,Math.floor(a.length/n));
+ for(let i=0;i<n;i++){let m=0;for(let j=i*step,e=Math.min(a.length,j+step);j<e;j+=3){const v=Math.abs(a[j])+Math.abs(z[j]);if(v>m)m=v}p[i]=m/2}pk.set(b,p);return p}
+function drawWave(){
+ const wc=$('wave'),b=activeAudio();$('wavebox').hidden=!b;if(!b)return;
+ const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(120,Math.round(wc.clientWidth*dpr)),h=Math.round(64*dpr);
+ if(wc.width!==w||wc.height!==h){wc.width=w;wc.height=h}
+ const g=wc.getContext('2d'),cs=getComputedStyle(wc),ink=cs.color,acc=cs.getPropertyValue('--acc').trim()||'#ff4b2b';
+ g.clearRect(0,0,w,h);
+ const n=Math.max(30,Math.floor(w/(4*dpr))),p=peaks(b,n);let mx=0;for(const v of p)if(v>mx)mx=v;mx=mx||1;
+ const{off,span}=win(),a=off/b.duration,e=Math.min(1,(off+span)/b.duration),bw=w/n;
+ g.fillStyle=acc;g.globalAlpha=.18;g.fillRect(a*w,0,Math.max(2,(e-a)*w),h);
+ for(let i=0;i<n;i++){const x=(i+.5)/n,on=x>=a&&x<=e,bh=Math.max(2*dpr,p[i]/mx*(h-8*dpr));g.globalAlpha=on?1:.3;g.fillStyle=on?acc:ink;g.fillRect(i*bw+bw*.15,(h-bh)/2,Math.max(1,bw*.7),bh)}
+ g.globalAlpha=1;g.fillStyle=ink;g.fillRect(a*w,0,2*dpr,h);
+}
+
+/* ---------- preview loop ---------- */
+let t0=performance.now();
+function restart(){t0=performance.now();if(src&&src.kind==='video')src.v.playbackRate=S.speed}
+function tick(now){
+ requestAnimationFrame(tick);
+ if(busy==='export')return;
+ const t=Math.max(0,(now-t0)/1000)%S.len,x=vt(t);
+ if(src&&src.kind==='video'){const v=src.v;if(v.playbackRate!==S.speed)v.playbackRate=S.speed;if(v.paused&&!document.hidden)v.play().catch(()=>{});if(!v.seeking&&Math.abs(v.currentTime-x)>.3)v.currentTime=x}
+ paint(cx,x);
+}
+
+/* ---------- UI sync ---------- */
+function sync(){
+ for(const r of document.querySelectorAll('input[name=mode]'))r.checked=r.value===S.mode;
+ $('zoom').value=Math.round(S.zoom*100);$('zoomv').textContent=Math.round(S.zoom*100)+'%';
+ for(const r of document.querySelectorAll('#sw input[type=radio]'))r.checked=r.value===S.bg;
+ $('sw').querySelector('.cus').classList.toggle('on',!BGS.includes(S.bg));$('bgc').value=S.bg;
+ const d=src&&src.dur||0,anim=d>0;
+ S.vs=clamp(S.vs,0,Math.max(0,d-.05));
+ $('vs').max=Math.max(.05,d-.05).toFixed(2);$('vs').value=S.vs;$('vs').disabled=!anim;$('vsv').textContent=anim?fmt(S.vs):'n/a';
+ $('len').value=S.len;$('lenv').textContent=fmt(S.len);
+ for(const r of document.querySelectorAll('input[name=speed]'))r.checked=+r.value===S.speed;
+ $('speedline').hidden=!anim;$('loopline').hidden=!anim;$('loop').checked=S.loop;
+ $('tnote').textContent=anim?`The ${src.kind==='video'?'video':'animation'} is ${fmt(d)} long. The sticker can be 5 s at most.`:'A still image stays put while the sound plays.';
+ for(const r of document.querySelectorAll('input[name=snd]'))r.checked=r.value===S.snd;
+ $('sndclip').disabled=!clipAudio;
+ $('filebox').hidden=S.snd!=='file';
+ $('extname').textContent=extAudio?extName+' · '+fmt(extAudio.duration):'MP3, M4A, WAV, voice memo, or a video\'s sound';
+ $('sndopts').hidden=S.snd==='none'||!activeAudio();
+ $('asrow').hidden=S.snd!=='file';
+ if(extAudio){$('as').max=Math.max(.05,extAudio.duration-.05).toFixed(2);S.as=clamp(S.as,0,extAudio.duration);$('as').value=S.as;$('asv').textContent=fmt(S.as)}
+ $('vol').value=Math.round(S.vol*100);$('volv').textContent=Math.round(S.vol*100)+'%';$('fade').checked=S.fade;
+ $('snote').textContent=S.snd==='clip'?(S.speed!==1?'The sound follows the clip, so speed changes its pitch too.':'The sound follows the clip and starts where the clip starts.'):S.snd==='file'?(extAudio?'Tap the waveform or use the slider to pick where the sound starts.':'Choose a sound file. To use your voice, record a voice memo on your phone and pick it here.'):(clipAudio?'':'No sound: the clip becomes a normal animated sticker.');
+ $('srcname').textContent=src?src.name:'Nothing picked yet';
+ $('smpl').hidden=!(src&&src.kind==='sample');
+ const kinds={sample:'animation',anim:'animation',video:'video',image:'still image'};
+ const chips=[src?kinds[src.kind]:'',fmt(S.len),activeAudio()?'with sound':'no sound','512 × 512'];
+ $('cap').innerHTML='';for(const c of chips){if(!c)continue;const sp=document.createElement('span');sp.textContent=c;$('cap').appendChild(sp)}
+ drawWave();
+}
+function changed(){stopSound();sync();restart();savePrefs()}
+
+/* ---------- export: WebCodecs + MP4 ---------- */
+const VC=[['avc1.42E01F','avc'],['avc1.4D401F','avc'],['avc1.640028','avc']],VX=[['vp09.00.31.08','vp9'],['av01.0.04M.08','av1']];
+async function firstV(list){for(const[c,m]of list){try{if((await VideoEncoder.isConfigSupported({codec:c,width:W,height:W,bitrate:VBR,framerate:FPS,...(m==='avc'?{avc:{format:'avc'}}:{})})).supported)return{codec:c,mux:m}}catch(e){}}return null}
+async function firstA(list){for(const[c,m]of list){try{if((await AudioEncoder.isConfigSupported({codec:c,sampleRate:48000,numberOfChannels:2,bitrate:128000})).supported)return{codec:c,mux:m}}catch(e){}}return null}
+function mrPick(needA){
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)return null;
+ const T=s=>{try{return MediaRecorder.isTypeSupported(s)}catch(e){return false}};
+ for(const m of['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2'])if(T(m))return{mime:m,ideal:true};
+ if(T('video/mp4'))return{mime:'video/mp4',ideal:isApple||!needA};
+ for(const m of['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'])if(T(m))return{mime:m,ideal:false};
+ return{mime:'',ideal:false};
+}
+async function choosePath(needA){
+ const force=window.__path,wc=window.VideoEncoder&&window.VideoFrame&&force!=='mr';
+ const avc=wc?await firstV(VC):null,aac=needA&&wc&&window.AudioEncoder?await firstA([['mp4a.40.2','aac']]):null;
+ if(avc&&(!needA||aac))return{kind:'wc',v:avc,a:aac,ideal:true};
+ const mr=force==='wc'?null:mrPick(needA);
+ if(mr&&mr.ideal)return{kind:'mr',...mr};
+ const anyV=avc||(wc?await firstV(VX):null),opus=needA&&wc&&window.AudioEncoder?await firstA([['opus','opus']]):null;
+ if(anyV&&(!needA||aac||opus))return{kind:'wc',v:anyV,a:aac||opus,ideal:false};
+ if(mr)return{kind:'mr',...mr};
+ return null;
+}
+async function exportWC(p,sb){
+ await need('mux');
+ const M=window.Mp4Muxer,L=S.len,nF=Math.max(1,Math.round(L*FPS)),useA=!!(sb&&p.a),target=new M.ArrayBufferTarget();
+ const mux=new M.Muxer({target,fastStart:'in-memory',firstTimestampBehavior:'offset',video:{codec:p.v.mux,width:W,height:W,frameRate:FPS},...(useA?{audio:{codec:p.a.mux,numberOfChannels:2,sampleRate:sb.sampleRate}}:{})});
+ let fail=null;
+ const ve=new VideoEncoder({output:(c,m)=>{try{mux.addVideoChunk(c,m)}catch(e){fail=e}},error:e=>{fail=e}});
+ ve.configure({codec:p.v.codec,width:W,height:W,bitrate:VBR,framerate:FPS,...(p.v.mux==='avc'?{avc:{format:'avc'}}:{})});
+ const ec=document.createElement('canvas');ec.width=ec.height=W;const c=ec.getContext('2d'),vid=src&&src.kind==='video'?src:null;
+ if(vid)vid.v.pause();
+ for(let i=0;i<nF;i++){
+  if(fail)throw fail;
+  const x=vt(i/FPS);if(vid)await vid.seek(x);
+  paint(c,x);
+  const fr=new VideoFrame(ec,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS),alpha:'discard'});
+  ve.encode(fr,{keyFrame:i%(FPS*2)===0});fr.close();
+  while(ve.encodeQueueSize>2)await sleep(2);
+  if(i%3===0){prog(.04+.84*i/nF,`Drawing frame ${i+1} of ${nF}`);cx.drawImage(ec,0,0);await sleep(0)}
+ }
+ await ve.flush();ve.close();if(fail)throw fail;
+ if(useA){
+  prog(.9,'Encoding the sound');
+  const ae=new AudioEncoder({output:(c,m)=>{try{mux.addAudioChunk(c,m)}catch(e){fail=e}},error:e=>{fail=e}});
+  ae.configure({codec:p.a.codec,sampleRate:sb.sampleRate,numberOfChannels:2,bitrate:128000});
+  const a0=sb.getChannelData(0),a1=sb.numberOfChannels>1?sb.getChannelData(1):a0,B=2048;
+  for(let o=0;o<sb.length;o+=B){const n=Math.min(B,sb.length-o),d=new Float32Array(n*2);d.set(a0.subarray(o,o+n));d.set(a1.subarray(o,o+n),n);
+   const ad=new AudioData({format:'f32-planar',sampleRate:sb.sampleRate,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(o*1e6/sb.sampleRate),data:d});ae.encode(ad);ad.close()}
+  await ae.flush();ae.close();if(fail)throw fail;
+ }
+ prog(.97,'Packing the MP4');mux.finalize();
+ return new Blob([target.buffer],{type:'video/mp4'});
+}
+async function exportMR(p,sb){
+ const L=S.len,stream=cv.captureStream(FPS),vid=src&&src.kind==='video'?src:null,ac=sb?ctx():null;let s=null;
+ if(sb&&ac&&ac.createMediaStreamDestination){const dst=ac.createMediaStreamDestination();s=ac.createBufferSource();s.buffer=sb;s.connect(dst);const tr=dst.stream.getAudioTracks()[0];if(tr)stream.addTrack(tr)}
+ let rec;try{rec=new MediaRecorder(stream,p.mime?{mimeType:p.mime,videoBitsPerSecond:VBR,audioBitsPerSecond:128000}:{videoBitsPerSecond:VBR})}catch(e){rec=new MediaRecorder(stream)}
+ const parts=[],stopped=new Promise(r=>{rec.onstop=r});rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+ if(vid){vid.v.pause();await vid.seek(vt(0));vid.v.playbackRate=S.speed}
+ paint(cx,vt(0));
+ rec.start();
+ const lead=.15,start=performance.now()+lead*1000;
+ if(s)s.start(ac.currentTime+lead);
+ await new Promise(res=>{const step=now=>{const t=(now-start)/1000;if(t>=L){res();return}const tt=Math.max(0,t),x=vt(tt);
+  if(vid&&t>0){const v=vid.v;if(v.paused)v.play().catch(()=>{});if(!v.seeking&&Math.abs(v.currentTime-x)>.25)v.currentTime=x}
+  paint(cx,x);prog(.04+.92*tt/L,'Recording in real time');requestAnimationFrame(step)};requestAnimationFrame(step)});
+ await sleep(80);rec.stop();await stopped;for(const t of stream.getTracks())t.stop();if(vid)vid.v.pause();
+ const type=(rec.mimeType||p.mime||'video/mp4').split(';')[0];
+ return new Blob(parts,{type});
+}
+async function make(){
+ if(busy)return;
+ ctx();stopSound();
+ busy='export';$('go').disabled=true;$('pw').hidden=false;prog(0,'Getting ready');msg('');$('res').hidden=true;
+ try{
+  const sb=await getSeg(),p=await choosePath(!!sb);
+  if(!p)throw new Error("This browser can't make videos. Try Chrome on Android or Safari on iPhone.");
+  const blob=p.kind==='wc'?await exportWC(p,sb):await exportMR(p,sb);
+  if(!blob.size)throw new Error('The video came out empty.');
+  show(blob,p,!!sb);
+ }catch(e){console.error(e);msg('Something went wrong: '+(e&&e.message||e),'err')}
+ finally{busy=false;$('go').disabled=false;$('pw').hidden=true;restart()}
+}
+function show(blob,p,hasA){
+ outBlob=blob;if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(blob);
+ const ext=/webm/.test(blob.type)?'webm':'mp4';
+ outName=safeName((src?src.name:'sticker').replace(/\.[^.]+$/,''))+'-sound-sticker.'+ext;
+ $('out').src=outURL;$('res').hidden=false;
+ const codec=p.kind==='wc'?({avc:'H.264',vp9:'VP9',av1:'AV1'}[p.v.mux]+(p.a&&hasA?' + '+(p.a.mux==='aac'?'AAC':'Opus'):'')):'';
+ $('resinfo').textContent=[ext.toUpperCase(),'512 × 512',fmt(S.len),(blob.size/1048576).toFixed(2)+' MB',codec,hasA?'with sound':'no sound'].filter(Boolean).join(' · ');
+ let w='';
+ if(!p.ideal){
+  if(ext==='webm')w='This browser could only make a WebM video, which WhatsApp may refuse. Make it in Chrome on Android or Safari on iPhone instead.';
+  else if(p.kind==='wc'&&p.v.mux!=='avc')w='This browser can\'t make H.264 video, so WhatsApp may refuse this clip. Make it in Chrome on Android or Safari on iPhone instead.';
+  else if(p.kind==='wc'&&hasA)w='This browser can\'t make AAC sound, so the clip uses Opus sound. Android phones usually take it; for iPhone, make the clip in Safari.';
+  else if(p.kind==='mr'&&hasA)w='This browser may have used a sound format that some phones refuse. If WhatsApp does, make the clip in Chrome on Android or Safari on iPhone.';
+ }
+ $('warn').textContent=w;$('warn').hidden=!w;
+ msg('Done. Save it, then follow the WhatsApp steps below.','ok');
+ $('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+}
+
+/* ---------- saving ---------- */
+let DL;
+const dlP=(async()=>{try{return window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){return null}})();
+dlP.then(d=>{DL=d});
+async function save(){
+ if(!outBlob)return;
+ let d=DL;
+ if(d===undefined&&window.claude&&window.claude.use){msg('Getting the save option ready…');d=await Promise.race([dlP,sleep(10000).then(()=>null)])}
+ if(d){
+  try{const r=await d.save({filename:outName,data:outBlob});msg(r&&r.status==='delivered'?'Sent.':'Saved. Now add it in WhatsApp with the steps below.','ok')}
+  catch(e){const c=e&&e.code;msg(c==='declined'?'Save cancelled.':c==='rate_limited'?'A save is already waiting for you. Try again in a moment.':c==='host_unavailable'?"This app can't save files. Open this page in your phone's browser and save it there.":"Couldn't save it: "+((e&&e.message)||c||e),'err')}
+  return;
+ }
+ const file=new File([outBlob],outName,{type:outBlob.type||'video/mp4'}),ua=navigator.userAgent;
+ const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),mobile=ios||/Android/i.test(ua);
+ if(ios&&navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file]});msg('Saved. Now add it in WhatsApp with the steps below.','ok');return}
+  catch(e){if(e&&e.name==='AbortError'){msg('Save cancelled.');return}}
+ }
+ const a=document.createElement('a');a.href=outURL;a.download=outName;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+ msg(mobile?'Downloaded. It shows up in your gallery under Downloads. Now add it in WhatsApp with the steps below.':'Downloaded. Send it to your phone, then add it in WhatsApp with the steps below.','ok');
+}
+
+/* ---------- wiring ---------- */
+$('sw').innerHTML=BGS.map((c,i)=>`<label style="background:${c}" title="${c}"><input type="radio" name="bg" value="${c}" aria-label="Background ${['white','black','yellow','pink','blue','lilac'][i]}"></label>`).join('')+'<label class="cus" title="Pick any colour"><input type="color" id="bgc" aria-label="Custom background colour"></label>';
+$('sw').addEventListener('change',e=>{const t=e.target;if(t.id==='bgc'||t.name==='bg'){S.bg=t.value.toLowerCase();changed()}});
+$('bgc').addEventListener('input',e=>{S.bg=e.target.value.toLowerCase();changed()});
+for(const r of document.querySelectorAll('input[name=mode]'))r.addEventListener('change',()=>{S.mode=r.value;changed()});
+for(const r of document.querySelectorAll('input[name=speed]'))r.addEventListener('change',()=>{S.speed=+r.value;changed()});
+for(const r of document.querySelectorAll('input[name=snd]'))r.addEventListener('change',()=>{S.snd=r.value;if(r.value==='file'&&!extAudio)$('faud').click();else if(r.value!=='none')S.len=defLen();changed()});
+$('zoom').addEventListener('input',e=>{S.zoom=e.target.value/100;changed()});
+$('vs').addEventListener('input',e=>{S.vs=+e.target.value;changed()});
+$('len').addEventListener('input',e=>{S.len=+e.target.value;changed()});
+$('as').addEventListener('input',e=>{S.as=+e.target.value;changed()});
+$('vol').addEventListener('input',e=>{S.vol=e.target.value/100;changed()});
+$('loop').addEventListener('change',e=>{S.loop=e.target.checked;changed()});
+$('fade').addEventListener('change',e=>{S.fade=e.target.checked;changed()});
+$('fsrc').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)handleFiles([f])});
+$('faud').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)openSound(f);else sync()});
+$('wavebox').addEventListener('click',e=>{const b=activeAudio();if(!b)return;const r=$('wave').getBoundingClientRect(),x=clamp((e.clientX-r.left)/r.width,0,1)*b.duration;if(S.snd==='clip'){if(src&&src.dur)S.vs=clamp(x,0,src.dur-.05)}else S.as=x;changed()});
+$('stk').addEventListener('click',tap);
+$('stk').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
+$('go').addEventListener('click',make);
+$('save').addEventListener('click',save);
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drag')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drag');const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(fs.length)handleFiles(fs)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&src&&src.kind==='video'&&busy!=='export')src.v.pause()});
+const wro=new ResizeObserver(()=>drawWave());wro.observe($('wavebox'));
+
+/* ---------- start ---------- */
+src=sampleSrc();S.len=2.4;
+sync();requestAnimationFrame(tick);
+boing(2.4,.8).then(b=>{if(b&&src&&src.kind==='sample'){clipAudio=b;srcId++;if(S.snd!=='file')S.snd='clip';sync()}}).catch(()=>{});
+setTimeout(()=>{need('mux').catch(()=>{})},1500);
+window.__sticker={S,openVisual,openSound,make,sync,get out(){return outBlob},get src(){return src},choosePath};
+}
+</script>
+</body>
+</html>
