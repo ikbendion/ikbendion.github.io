@@ -132,6 +132,7 @@ input[type=range]{width:100%;margin:0;height:32px;accent-color:var(--acc)}
 .res video{display:block;width:100%;aspect-ratio:1;border-radius:12px;border:2px solid var(--ink);background:#000}
 .res p{margin:0 0 10px}
 .warn{color:var(--err);font-weight:700}
+.chkline{font-weight:700}.chkline[data-k=bad]{color:var(--err)}
 @media(max-width:520px){.res{grid-template-columns:minmax(0,1fr)}.res video{max-width:240px}.row{grid-template-columns:6.2em minmax(0,1fr) 4em}.seg span{padding:0 12px}}
 </style>
 
@@ -191,6 +192,7 @@ input[type=range]{width:100%;margin:0;height:32px;accent-color:var(--acc)}
 <video id="out" playsinline controls loop></video>
 <div>
 <p><b class="f" style="font-size:19px">Your sound sticker clip</b><br><span id="resinfo"></span></p>
+<p id="scheck" class="chkline" hidden></p>
 <p class="warn" id="warn" hidden></p>
 <button class="pri" id="save" type="button" style="font-size:18px;min-height:52px">Save video</button>
 <p class="hint" style="margin-top:10px">On iPhone choose <b>Save Video</b> in the share sheet so it lands in Photos.</p>
@@ -219,11 +221,11 @@ input[type=range]{width:100%;margin:0;height:32px;accent-color:var(--acc)}
 <li><b>Save the clip</b>Tap Save video above so it ends up in your photos or gallery.</li>
 <li><b>Open Stickers</b>In any chat, tap the sticker icon next to the message box and go to the Stickers tab.</li>
 <li><b>Create sticker</b>Pick the clip. When it offers a trim, keep the whole thing: 5 seconds is the most it takes.</li>
-<li><b>Keep the sound</b>Tap the sound button at the top, keep the original sound, then send or save it.</li>
+<li><b>Add the sound</b>Tap the audio button at the top of the sticker editor and pick <b>Original sound</b>, then send it. No audio button there means your WhatsApp makes silent stickers for now (see below).</li>
 </ol>
 <div class="facts">
-<p><b>How it lands.</b> Sound stickers arrive muted with a small speaker icon. A tap plays the sound three times, and people can save it with its sound.</p>
-<p><b>No sound button yet?</b> WhatsApp has been rolling sound stickers out gradually on Android and iPhone since late 2026. Update the app; until it arrives, the clip still makes a normal animated sticker.</p>
+<p><b>How it lands.</b> A sound sticker shows a small speaker icon and stays muted until someone taps it; then the sound plays three times. A phone on silent plays it without sound. No speaker icon means WhatsApp sent it as a normal sticker.</p>
+<p><b>No audio button?</b> WhatsApp switches sound stickers on account by account from its side, so updating or reinstalling may not help. Until yours gets it, any clip turns into a normal, silent sticker.</p>
 <p><b>Why a video?</b> WhatsApp builds sound stickers from a video in your gallery. This page turns GIFs, stickers and animations into that video and puts any sound you like on it.</p>
 <p><b>Private.</b> Everything happens on your device. Your files are never uploaded.</p>
 </div>
@@ -664,11 +666,28 @@ async function make(){
  }catch(e){console.error(e);msg('Something went wrong: '+(e&&e.message||e),'err')}
  finally{busy=false;$('go').disabled=false;$('pw').hidden=true;restart()}
 }
+async function soundCheck(blob){
+ if(!OAC)return null;
+ try{
+  const buf=await blob.arrayBuffer(),o=new OAC(1,44100,44100);
+  const ab=await new Promise((res,rej)=>{const q=o.decodeAudioData(buf,res,rej);if(q&&q.then)q.then(res,rej)});
+  let pk=0;for(let c=0;c<ab.numberOfChannels;c++){const d=ab.getChannelData(c);for(let i=0;i<d.length;i+=4){const v=Math.abs(d[i]);if(v>pk)pk=v}}
+  return{dur:ab.duration,peak:pk};
+ }catch(e){return null}
+}
+function showCheck(hasA,r){
+ const el=$('scheck');el.hidden=false;
+ if(!hasA){el.dataset.k='bad';el.textContent='Sound check: this clip has no sound. Pick a sound under Sound and make it again.';return}
+ if(!r){el.dataset.k='';el.textContent="Sound check: couldn't test the sound in this browser. Play the clip here to hear it.";return}
+ if(r.peak<.004){el.dataset.k='bad';el.textContent='Sound check: the sound came out silent. Try a louder sound or another browser, then make it again.';return}
+ el.dataset.k='';el.textContent=`Sound check: the clip has sound (${r.dur.toFixed(1)} s). Play it here to hear it.`;
+}
 function show(blob,p,hasA){
  outBlob=blob;if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(blob);
  const ext=/webm/.test(blob.type)?'webm':'mp4';
  outName=safeName((src?src.name:'sticker').replace(/\.[^.]+$/,''))+'-sound-sticker.'+ext;
- $('out').src=outURL;$('res').hidden=false;
+ $('out').src=outURL;$('res').hidden=false;$('scheck').hidden=true;
+ if(hasA)soundCheck(blob).then(r=>{if(outBlob===blob)showCheck(true,r)});else showCheck(false,null);
  const codec=p.kind==='wc'?({avc:'H.264',vp9:'VP9',av1:'AV1'}[p.v.mux]+(p.a&&hasA?' + '+(p.a.mux==='aac'?'AAC':'Opus'):'')):'';
  $('resinfo').textContent=[ext.toUpperCase(),'512 × 512',fmt(S.len),(blob.size/1048576).toFixed(2)+' MB',codec,hasA?'with sound':'no sound'].filter(Boolean).join(' · ');
  let w='';
